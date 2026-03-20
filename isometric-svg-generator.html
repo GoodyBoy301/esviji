@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isometric SVG Icon Generator</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --text-primary: #e8e8e8;
+            --text-secondary: #888888;
+            --accent: #00d4aa;
+            --accent-hover: #00f5c4;
+            --border: #333333;
+            --input-bg: #1e1e1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .controls-panel {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-input-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .file-input-wrapper:hover .file-input-btn {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slider-value {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .direction-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .direction-btn {
+            flex: 1;
+            padding: 0.6rem 0.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .direction-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .direction-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            padding: 3px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 2px;
+            background: var(--bg-tertiary);
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 3px;
+        }
+
+        .color-hex {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .opacity-slider {
+            margin-top: 0.25rem;
+        }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1rem;
+            background: var(--accent);
+            border: none;
+            border-radius: 6px;
+            color: #000;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: auto;
+        }
+
+        .export-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .export-btn:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(0, 212, 170, 0.03) 0%, transparent 50%),
+                var(--bg-primary);
+        }
+
+        .svg-container {
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        #output-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .error-message {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff3b3b;
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(255, 59, 59, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .error-message.visible {
+            opacity: 1;
+        }
+
+        .info-badge {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Isometric SVG Icon Generator</h1>
+        <p class="subtitle">Upload an SVG, generate 3D isometric extrusion, adjust depth & rotation</p>
+    </header>
+
+    <div class="main-container">
+        <div class="controls-panel">
+            <!-- File Upload -->
+            <div class="control-group">
+                <label>Upload SVG</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="svg-input" accept=".svg">
+                    <div class="file-input-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17,8 12,3 7,8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <span>Choose SVG file</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Depth Slider -->
+            <div class="control-group">
+                <label>Extrusion Depth</label>
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>Depth</span>
+                        <span class="slider-value" id="depth-value">40</span>
+                    </div>
+                    <input type="range" id="depth-slider" min="0" max="100" value="40">
+                </div>
+            </div>
+
+            <!-- Direction Controls -->
+            <div class="control-group">
+                <label>View Direction</label>
+                <div class="direction-buttons">
+                    <button class="direction-btn active" data-direction="up">Up</button>
+                    <button class="direction-btn" data-direction="left">Left</button>
+                    <button class="direction-btn" data-direction="right">Right</button>
+                </div>
+            </div>
+
+            <!-- Rendering Mode -->
+            <div class="control-group">
+                <label>Render Mode</label>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="solid">Solid</button>
+                    <button class="mode-btn" data-mode="wireframe">Wireframe</button>
+                </div>
+            </div>
+
+            <!-- Color Picker -->
+            <div class="control-group">
+                <label>Base Color</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="color-picker" value="#00d4aa">
+                    <span class="color-hex" id="color-hex">#00d4aa</span>
+                </div>
+                <div class="slider-container opacity-slider">
+                    <div class="slider-header">
+                        <span>Opacity</span>
+                        <span class="slider-value" id="opacity-value">100%</span>
+                    </div>
+                    <input type="range" id="opacity-slider" min="10" max="100" value="100">
+                </div>
+            </div>
+
+            <!-- Export Button -->
+            <button class="export-btn" id="export-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7,10 12,15 17,10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Export SVG
+            </button>
+        </div>
+
+        <div class="canvas-area">
+            <div class="svg-container">
+                <svg id="output-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#1a1a1a"/>
+                            <stop offset="100%" style="stop-color:#0f0f0f"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="400" fill="url(#bg-gradient)"/>
+                    <text x="200" y="200" text-anchor="middle" fill="#444" font-size="14">
+                        Upload an SVG to begin
+                    </text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="error-message" id="error-message"></div>
+    <div class="info-badge">3D Isometric Generator v1.0</div>
+
+    <script>
+        /**
+         * =====================================================
+         * ISOMETRIC SVG ICON GENERATOR
+         * =====================================================
+         * 
+         * Architecture Overview:
+         * 1. SVG Parsing - Extract and sample path data
+         * 2. 3D Geometry Pipeline - Convert to 3D, rotate, project
+         * 3. Extrusion - Generate top, bottom, and side faces
+         * 4. Depth Sorting - Painter's algorithm for rendering
+         * 5. Auto Layout - Center and scale to fit
+         * 6. Rendering - Solid and wireframe modes
+         * 7. Shading - Automatic color variations
+         * 8. Export - Download as standalone SVG
+         */
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        const state = {
+            pathPoints: [],           // Sampled 2D path points [x, y]
+            depth: 40,                // Extrusion depth
+            direction: 'up',          // 'up', 'left', 'right'
+            mode: 'solid',            // 'solid', 'wireframe'
+            color: '#00d4aa',         // Base color
+            opacity: 1,               // Opacity (0.1 - 1.0)
+            hasGeometry: false,       // Whether valid geometry exists
+            boundingBox: null         // Computed bounding box
+        };
+
+        // ==========================================
+        // UI ELEMENTS
+        // ==========================================
+        const elements = {
+            svgInput: document.getElementById('svg-input'),
+            depthSlider: document.getElementById('depth-slider'),
+            depthValue: document.getElementById('depth-value'),
+            directionBtns: document.querySelectorAll('.direction-btn'),
+            modeBtns: document.querySelectorAll('.mode-btn'),
+            colorPicker: document.getElementById('color-picker'),
+            colorHex: document.getElementById('color-hex'),
+            opacitySlider: document.getElementById('opacity-slider'),
+            opacityValue: document.getElementById('opacity-value'),
+            exportBtn: document.getElementById('export-btn'),
+            outputSvg: document.getElementById('output-svg'),
+            errorMessage: document.getElementById('error-message')
+        };
+
+        // ==========================================
+        // ERROR HANDLING
+        // ==========================================
+        function showError(message) {
+            elements.errorMessage.textContent = message;
+            elements.errorMessage.classList.add('visible');
+            setTimeout(() => {
+                elements.errorMessage.classList.remove('visible');
+            }, 4000);
+        }
+
+        // ==========================================
+        // SVG PARSING
+        // ==========================================
+        
+        /**
+         * Parse uploaded SVG and extract the first path element
+         * Uses sampling approach: getTotalLength() + getPointAtLength()
+         */
+        function parseSVG(svgContent) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(svgContent, 'image/svg+xml');
+            
+            // Check for parsing errors
+            const parseError = doc.querySelector('parsererror');
+            if (parseError) {
+                throw new Error('Failed to parse SVG: Invalid XML structure');
+            }
+
+            // Find path elements
+            const paths = doc.querySelectorAll('path');
+            
+            if (paths.length === 0) {
+                // Check if it's a stroke-only SVG (like simple icons)
+                const shapes = doc.querySelectorAll('circle, rect, polygon, polyline, ellipse, line');
+                if (shapes.length > 0) {
+                    throw new Error('Please use a path-based SVG. Convert shapes to paths first.');
+                }
+                throw new Error('No path element found in SVG');
+            }
+
+            // Check for stroke-only paths (common issue with icons)
+            const firstPath = paths[0];
+            const strokeOnly = !firstPath.getAttribute('fill') && firstPath.getAttribute('stroke');
+            if (strokeOnly) {
+                console.warn('SVG uses stroke only - converting to filled path');
+            }
+
+            return firstPath;
+        }
+
+        /**
+         * Sample the path at regular intervals
+         * Returns array of [x, y] coordinates
+         */
+        function samplePath(pathElement, sampleInterval = 3) {
+            const totalLength = pathElement.getTotalLength();
+            const points = [];
+            
+            // Sample every N pixels of path length
+            for (let dist = 0; dist <= totalLength; dist += sampleInterval) {
+                const point = pathElement.getPointAtLength(dist);
+                points.push([point.x, point.y]);
+            }
+            
+            // Close the loop if not already closed
+            const first = points[0];
+            const last = points[points.length - 1];
+            const dx = first[0] - last[0];
+            const dy = first[1] - last[1];
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            if (dist > sampleInterval * 2) {
+                points.push([first[0], first[1]]);
+            }
+
+            console.log(`Sampled ${points.length} points from path (total length: ${totalLength.toFixed(1)}px)`);
+            return points;
+        }
+
+        // ==========================================
+        // 3D GEOMETRY PIPELINE
+        // ==========================================
+        
+        /**
+         * Convert 2D path points to 3D coordinates
+         * x → right axis, y → left axis, z → height (extrusion)
+         */
+        function convertTo3D(points2D, depth) {
+            return points2D.map(([x, y]) => {
+                return {
+                    top: { x, y, z: 0 },
+                    bottom: { x, y, z: -depth }  // Negative Z goes "down" in screen space
+                };
+            });
+        }
+
+        /**
+         * Apply Y-axis rotation to 3D point
+         * Up: 0°, Left: +120°, Right: -120°
+         */
+        function rotateY(point, angleDeg) {
+            const angleRad = angleDeg * Math.PI / 180;
+            const cos = Math.cos(angleRad);
+            const sin = Math.sin(angleRad);
+            
+            return {
+                x: point.x * cos - point.z * sin,
+                y: point.y,
+                z: point.x * sin + point.z * cos
+            };
+        }
+
+        /**
+         * Get rotation angle based on direction
+         */
+        function getRotationAngle(direction) {
+            switch (direction) {
+                case 'up': return 0;
+                case 'left': return 120;
+                case 'right': return -120;
+                default: return 0;
+            }
+        }
+
+        /**
+         * Apply isometric projection
+         * screenX = (x - y) * cos(30°)
+         * screenY = (x + y) * sin(30°) - z
+         */
+        function applyIsometricProjection(point3D) {
+            const cos30 = Math.cos(30 * Math.PI / 180);
+            const sin30 = Math.sin(30 * Math.PI / 180);
+            
+            return {
+                x: (point3D.x - point3D.y) * cos30,
+                y: (point3D.x + point3D.y) * sin30 - point3D.z,
+                z: point3D.z  // Keep Z for depth sorting
+            };
+        }
+
+        /**
+         * Full geometry pipeline: convert, rotate, project
+         */
+        function processGeometry(points2D, depth, direction) {
+            const rotationAngle = getRotationAngle(direction);
+            
+            // Convert to 3D with extrusion
+            const extrusions3D = convertTo3D(points2D, depth);
+            
+            // Process each extrusion pair
+            const projectedTop = [];
+            const projectedBottom = [];
+            
+            for (const extrusion of extrusions3D) {
+                // Rotate and project top face
+                const rotatedTop = rotateY(extrusion.top, rotationAngle);
+                projectedTop.push(applyIsometricProjection(rotatedTop));
+                
+                // Rotate and project bottom face
+                const rotatedBottom = rotateY(extrusion.bottom, rotationAngle);
+                projectedBottom.push(applyIsometricProjection(rotatedBottom));
+            }
+            
+            return { top: projectedTop, bottom: projectedBottom };
+        }
+
+        // ==========================================
+        // EXTRUSION - GENERATE FACES
+        // ==========================================
+        
+        /**
+         * Generate all faces: top, bottom, and sides
+         */
+        function generateFaces(geometry) {
+            const faces = [];
+            const { top, bottom } = geometry;
+            
+            // Top face
+            if (top.length >= 3) {
+                faces.push({
+                    points: top.map(p => ({ x: p.x, y: p.y })),
+                    type: 'top',
+                    avgY: top.reduce((sum, p) => sum + p.y, 0) / top.length
+                });
+            }
+            
+            // Bottom face
+            if (bottom.length >= 3) {
+                faces.push({
+                    points: bottom.map(p => ({ x: p.x, y: p.y })),
+                    type: 'bottom',
+                    avgY: bottom.reduce((sum, p) => sum + p.y, 0) / bottom.length
+                });
+            }
+            
+            // Side faces (quads between consecutive points)
+            for (let i = 0; i < top.length - 1; i++) {
+                const quadPoints = [
+                    { x: top[i].x, y: top[i].y },
+                    { x: top[i + 1].x, y: top[i + 1].y },
+                    { x: bottom[i + 1].x, y: bottom[i + 1].y },
+                    { x: bottom[i].x, y: bottom[i].y }
+                ];
+                
+                faces.push({
+                    points: quadPoints,
+                    type: 'side',
+                    avgY: quadPoints.reduce((sum, p) => sum + p.y, 0) / 4
+                });
+            }
+            
+            return faces;
+        }
+
+        // ==========================================
+        // DEPTH SORTING (PAINTER'S ALGORITHM)
+        // ==========================================
+        
+        /**
+         * Sort faces back-to-front based on average Y position
+         * Higher Y = further back (paint first)
+         * Lower Y = closer to viewer (paint last)
+         */
+        function sortFacesByDepth(faces) {
+            return faces.slice().sort((a, b) => b.avgY - a.avgY);
+        }
+
+        // ==========================================
+        // AUTO LAYOUT
+        // ==========================================
+        
+        /**
+         * Compute bounding box of all projected points
+         */
+        function computeBoundingBox(faces) {
+            let minX = Infinity, maxX = -Infinity;
+            let minY = Infinity, maxY = -Infinity;
+            
+            for (const face of faces) {
+                for (const point of face.points) {
+                    minX = Math.min(minX, point.x);
+                    maxX = Math.max(maxX, point.x);
+                    minY = Math.min(minY, point.y);
+                    maxY = Math.max(maxY, point.y);
+                }
+            }
+            
+            return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
+        }
+
+        /**
+         * Center and scale geometry to fit SVG viewBox
+         */
+        function autoLayout(faces, viewBoxSize = 400, padding = 40) {
+            const bbox = computeBoundingBox(faces);
+            const availableSize = viewBoxSize - padding * 2;
+            
+            // Calculate scale to fit
+            const scaleX = availableSize / bbox.width;
+            const scaleY = availableSize / bbox.height;
+            const scale = Math.min(scaleX, scaleY, 5);  // Cap scaling
+            
+            // Calculate center offsets
+            const centerX = (bbox.minX + bbox.maxX) / 2;
+            const centerY = (bbox.minY + bbox.maxY) / 2;
+            const offsetX = viewBoxSize / 2 - centerX * scale;
+            const offsetY = viewBoxSize / 2 - centerY * scale;
+            
+            // Transform all points
+            const transformedFaces = faces.map(face => ({
+                ...face,
+                points: face.points.map(p => ({
+                    x: p.x * scale + offsetX,
+                    y: p.y * scale + offsetY
+                }))
+            }));
+            
+            // Recalculate avgY after transformation for proper depth sorting
+            transformedFaces.forEach(face => {
+                face.avgY = face.points.reduce((sum, p) => sum + p.y, 0) / face.points.length;
+            });
+            
+            return {
+                faces: transformedFaces,
+                boundingBox: {
+                    ...bbox,
+                    scale,
+                    offsetX,
+                    offsetY
+                }
+            };
+        }
+
+        // ==========================================
+        // COLOR & SHADING SYSTEM
+        // ==========================================
+        
+        /**
+         * Convert hex color to HSL
+         */
+        function hexToHSL(hex) {
+            let r = parseInt(hex.slice(1, 3), 16) / 255;
+            let g = parseInt(hex.slice(3, 5), 16) / 255;
+            let b = parseInt(hex.slice(5, 7), 16) / 255;
+            
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+            
+            return { h: h * 360, s: s * 100, l: l * 100 };
+        }
+
+        /**
+         * Convert HSL to hex
+         */
+        function hslToHex(h, s, l) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+            
+            let r, g, b;
+            
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+            
+            const toHex = x => {
+                const hex = Math.round(x * 255).toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            };
+            
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        /**
+         * Get fill color based on face type (shading)
+         */
+        function getShadeColor(faceType) {
+            const hsl = hexToHSL(state.color);
+            
+            switch (faceType) {
+                case 'top':
+                    // Top face - base lightness
+                    return state.color;
+                case 'side':
+                    // Determine light/dark side based on x position
+                    // This is simplified - in a real app we'd calculate based on light direction
+                    return hslToHex(hsl.h, hsl.s, Math.max(0, Math.min(100, hsl.l - 10)));
+                case 'bottom':
+                    // Bottom face - darkest
+                    return hslToHex(hsl.h, hsl.s, Math.max(0, hsl.l - 20));
+                default:
+                    return state.color;
+            }
+        }
+
+        // ==========================================
+        // RENDERING
+        // ==========================================
+        
+        /**
+         * Convert face points to SVG path string
+         */
+        function pointsToPath(points) {
+            if (points.length === 0) return '';
+            
+            let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+            for (let i = 1; i < points.length; i++) {
+                d += ` L ${points[i].x.toFixed(2)} ${points[i].y.toFixed(2)}`;
+            }
+            d += ' Z';
+            
+            return d;
+        }
+
+        /**
+         * Main render function
+         */
+        function render() {
+            if (!state.hasGeometry || state.pathPoints.length === 0) return;
+            
+            try {
+                // Step 1: Process geometry (convert, rotate, project)
+                const geometry = processGeometry(state.pathPoints, state.depth, state.direction);
+                
+                // Step 2: Generate faces
+                let faces = generateFaces(geometry);
+                
+                // Step 3: Apply auto layout (center, scale)
+                const { faces: laidOutFaces } = autoLayout(faces);
+                
+                // Step 4: Sort by depth (painter's algorithm)
+                const sortedFaces = sortFacesByDepth(laidOutFaces);
+                
+                // Step 5: Render to SVG
+                let svgContent = `<defs>
+                    <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#1a1a1a"/>
+                        <stop offset="100%" style="stop-color:#0f0f0f"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="400" fill="url(#bg-gradient)"/>`;
+                
+                for (const face of sortedFaces) {
+                    const pathD = pointsToPath(face.points);
+                    
+                    if (state.mode === 'solid') {
+                        const fillColor = getShadeColor(face.type);
+                        const strokeColor = hslToHex(
+                            ...Object.values(hexToHSL(state.color)).map((v, i) => i === 0 ? v : i === 1 ? v : Math.max(0, v - 25))
+                        );
+                        
+                        svgContent += `<path d="${pathD}" fill="${fillColor}" fill-opacity="${state.opacity}" stroke="${strokeColor}" stroke-width="0.5" stroke-linejoin="round"/>`;
+                    } else {
+                        // Wireframe mode - no fill, stroke only
+                        svgContent += `<path d="${pathD}" fill="none" stroke="${state.color}" stroke-width="1.2" stroke-linejoin="round" opacity="${state.opacity}"/>`;
+                    }
+                }
+                
+                elements.outputSvg.innerHTML = svgContent;
+                
+            } catch (error) {
+                console.error('Render error:', error);
+                showError('Error rendering geometry: ' + error.message);
+            }
+        }
+
+        // ==========================================
+        // EVENT HANDLERS
+        // ==========================================
+        
+        /**
+         * Handle SVG file upload
+         */
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!file.name.toLowerCase().endsWith('.svg')) {
+                showError('Please upload a valid SVG file');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const pathElement = parseSVG(e.target.result);
+                    state.pathPoints = samplePath(pathElement);
+                    
+                    if (state.pathPoints.length < 3) {
+                        throw new Error('Path must have at least 3 points');
+                    }
+                    
+                    state.hasGeometry = true;
+                    elements.exportBtn.disabled = false;
+                    render();
+                    
+                } catch (error) {
+                    showError(error.message);
+                    console.error('SVG parsing error:', error);
+                }
+            };
+            
+            reader.onerror = function() {
+                showError('Failed to read file');
+            };
+            
+            reader.readAsText(file);
+        }
+
+        /**
+         * Handle depth change (debounced for performance)
+         */
+        let depthTimeout;
+        function handleDepthChange(event) {
+            state.depth = parseInt(event.target.value);
+            elements.depthValue.textContent = state.depth;
+            
+            clearTimeout(depthTimeout);
+            depthTimeout = setTimeout(() => {
+                render();
+            }, 16);  // ~60fps
+        }
+
+        /**
+         * Handle direction change
+         */
+        function handleDirectionChange(event) {
+            const direction = event.target.dataset.direction;
+            if (!direction) return;
+            
+            state.direction = direction;
+            
+            // Update button states
+            elements.directionBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.direction === direction);
+            });
+            
+            render();
+        }
+
+        /**
+         * Handle mode change
+         */
+        function handleModeChange(event) {
+            const mode = event.target.dataset.mode;
+            if (!mode) return;
+            
+            state.mode = mode;
+            
+            // Update button states
+            elements.modeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            
+            render();
+        }
+
+        /**
+         * Handle color change
+         */
+        function handleColorChange(event) {
+            state.color = event.target.value;
+            elements.colorHex.textContent = state.color.toUpperCase();
+            render();
+        }
+
+        /**
+         * Handle opacity change
+         */
+        function handleOpacityChange(event) {
+            state.opacity = parseInt(event.target.value) / 100;
+            elements.opacityValue.textContent = event.target.value + '%';
+            render();
+        }
+
+        /**
+         * Export SVG
+         */
+        function handleExport() {
+            if (!state.hasGeometry) return;
+            
+            const svgData = elements.outputSvg.outerHTML;
+            const blob = new Blob([svgData], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'isometric-icon.svg';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            URL.revokeObjectURL(url);
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        
+        function init() {
+            // File input
+            elements.svgInput.addEventListener('change', handleFileUpload);
+            
+            // Depth slider
+            elements.depthSlider.addEventListener('input', handleDepthChange);
+            
+            // Direction buttons
+            elements.directionBtns.forEach(btn => {
+                btn.addEventListener('click', handleDirectionChange);
+            });
+            
+            // Mode buttons
+            elements.modeBtns.forEach(btn => {
+                btn.addEventListener('click', handleModeChange);
+            });
+            
+            // Color picker
+            elements.colorPicker.addEventListener('input', handleColorChange);
+            
+            // Opacity slider
+            elements.opacitySlider.addEventListener('input', handleOpacityChange);
+            
+            // Export button
+            elements.exportBtn.addEventListener('click', handleExport);
+            
+            console.log('Isometric SVG Icon Generator initialized');
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
